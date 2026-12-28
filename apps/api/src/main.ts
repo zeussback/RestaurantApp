@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { buildCorsOptions } from './config/cors';
 import { getAppEnv } from './config/env';
 
 async function bootstrap() {
@@ -14,22 +15,7 @@ async function bootstrap() {
   });
 
   app.setGlobalPrefix('api/v1');
-
-  const origins = env.API_CORS_ORIGINS.split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
-
-  app.enableCors({
-    origin: origins.length > 0 ? origins : true,
-    credentials: true,
-    allowedHeaders: [
-      'Content-Type',
-      'Authorization',
-      'X-Idempotency-Key',
-      'X-Tenant-Id',
-    ],
-    exposedHeaders: ['X-Idempotency-Replayed'],
-  });
+  app.enableCors(buildCorsOptions(env.API_CORS_ORIGINS));
 
   app.enableShutdownHooks();
 

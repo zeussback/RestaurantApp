@@ -43,8 +43,8 @@
   --ease-operate: cubic-bezier(0.2, 0, 0, 1);
 
   /* Typography */
-  --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-ibm-plex-sans, "IBM Plex Sans"), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono, "IBM Plex Mono"), ui-monospace, SFMono-Regular, monospace;
 }
 
 html,

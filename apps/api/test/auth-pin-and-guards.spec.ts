@@ -17,6 +17,7 @@ import { PermissionsGuard } from '../src/auth/guards/permissions.guard';
 import { RolesGuard } from '../src/auth/guards/roles.guard';
 import { TenantContextGuard } from '../src/auth/guards/tenant-context.guard';
 import { ManagerPinService } from '../src/auth/manager-pin.service';
+import { buildCorsOptions } from '../src/config/cors';
 
 @Controller('test-guards')
 @UseGuards(JwtAuthGuard, TenantContextGuard, RolesGuard, PermissionsGuard)
@@ -156,6 +157,7 @@ describe('Auth, Roles/Permissions Guards, PIN Switch, and Manager PIN Brute-Forc
 
     app = moduleRef.createNestApplication();
     app.setGlobalPrefix('api/v1');
+    app.enableCors(buildCorsOptions('http://localhost:3001,http://localhost:3002'));
     await app.init();
 
     managerPinService = moduleRef.get(ManagerPinService);
@@ -177,7 +179,27 @@ describe('Auth, Roles/Permissions Guards, PIN Switch, and Manager PIN Brute-Forc
     await adminPrisma.$disconnect();
   });
 
-  it('serves /api/v1/health and /api/v1/system/time', async () => {
+  it('serves /api/v1/health, /api/v1/system/time, and CORS preflight headers', async () => {
+    const preflightExact = await request(app.getHttpServer())
+      .options('/api/v1/auth/login')
+      .set('Origin', 'http://localhost:3001')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type')
+      .expect(204);
+    expect(preflightExact.headers['access-control-allow-origin']).toBe(
+      'http://localhost:3001',
+    );
+
+    const preflightSlash = await request(app.getHttpServer())
+      .options('/api/v1/auth/login')
+      .set('Origin', 'http://localhost:3001/')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type')
+      .expect(204);
+    expect(preflightSlash.headers['access-control-allow-origin']).toBe(
+      'http://localhost:3001/',
+    );
+
     const healthRes = await request(app.getHttpServer())
       .get('/api/v1/health')
       .expect(200);
