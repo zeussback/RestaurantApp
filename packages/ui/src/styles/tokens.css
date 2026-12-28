@@ -1,0 +1,70 @@
+/* Design System Tokens — docs/DESIGN.md ("Sakin Liman Defteri") */
+:root {
+  /* Neutral Surfaces & Borders (Color 1 & Color 2) */
+  --surface-ground: #FAFAF8;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #F2F1ED;
+  --border-hairline: #E4E2DA;
+  --border-strong: #C9C6BC;
+
+  /* Ink */
+  --ink-primary: #18181B;
+  --ink-secondary: #52525B;
+  --ink-muted: #71717A;
+
+  /* Single Primary Accent (Color 3 — Deep Aegean; overridable per tenant in customer app) */
+  --accent-aegean: #0F4C81;
+  --accent-aegean-hover: #0A365C;
+  --accent-aegean-tint: #EFF6FF;
+
+  /* Operational Signal Colors (Signal-Not-Paint) */
+  --signal-ok: #15803D;
+  --signal-ok-tint: #F0FDF4;
+  --signal-warn: #92400E;
+  --signal-warn-tint: #FFFBEB;
+  --signal-block: #B91C1C;
+  --signal-block-tint: #FEF2F2;
+
+  /* Physical Environment Exception: Kitchen Display System (KDS) */
+  --kds-ground: #141416;
+  --kds-surface: #1E1E22;
+  --kds-ink: #F4F4F5;
+
+  /* Radii */
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-sheet: 14px;
+
+  /* Elevation Level 2 (Dropdown / Drawer / Blocking Modal only) */
+  --shadow-level-2: 0 8px 24px rgba(24, 24, 27, 0.08);
+  --overlay-scrim: rgba(24, 24, 27, 0.45);
+
+  /* Motion */
+  --ease-operate: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Typography */
+  --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html,
+body {
+  background-color: var(--surface-ground);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.figure-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Focus ring discipline across all interactive controls */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-aegean);
+  outline-offset: 2px;
+}
