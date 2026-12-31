@@ -10,8 +10,11 @@ import type {
   VerifyManagerPinInput,
 } from '@cesme/shared';
 
+const RAW_API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || 'http://localhost:3000';
+  RAW_API_BASE_URL !== undefined
+    ? RAW_API_BASE_URL.replace(/\/+$/, '')
+    : 'http://localhost:3000';
 
 const STORAGE_ACCESS_KEY = 'cesme.admin.access_token';
 const STORAGE_REFRESH_KEY = 'cesme.admin.refresh_token';
