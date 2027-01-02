@@ -2,10 +2,12 @@
 
 import * as React from 'react';
 import {
+  AlertCircle,
   AlertTriangle,
   CalendarClock,
   CheckCircle2,
   Clock,
+  Info,
   Lock,
   LockOpen,
   Star,
@@ -28,23 +30,32 @@ export interface StatusBadgeProps extends React.HTMLAttributes<HTMLSpanElement> 
   tone?: StatusTone;
   label?: string;
   icon?: React.ReactNode;
-  showDot?: boolean;
 }
 
 const toneClasses: Record<StatusTone, string> = {
-  ok: 'bg-[var(--signal-ok-tint)] text-[var(--signal-ok)] border border-[#BBF7D0]',
-  warn: 'bg-[var(--signal-warn-tint)] text-[var(--signal-warn)] border border-[#FDE68A]',
-  block: 'bg-[var(--signal-block-tint)] text-[var(--signal-block)] border border-[#FECACA]',
-  accent: 'bg-[var(--accent-aegean-tint)] text-[var(--accent-aegean)] border border-[#BFDBFE]',
-  neutral: 'bg-[var(--surface-card)] text-[var(--ink-primary)] border border-[var(--ink-primary)]',
+  ok: 'bg-[var(--signal-ok-tint)] text-[var(--signal-ok)]',
+  warn: 'bg-[var(--signal-warn-tint)] text-[var(--signal-warn)]',
+  block: 'bg-[var(--signal-block-tint)] text-[var(--signal-block)]',
+  accent: 'bg-[var(--accent-aegean-tint)] text-[var(--accent-aegean)]',
+  neutral: 'bg-[var(--surface-subtle)] text-[var(--ink-primary)]',
 };
 
-const dotClasses: Record<StatusTone, string> = {
-  ok: 'bg-[var(--signal-ok)]',
-  warn: 'bg-[var(--signal-warn)]',
-  block: 'bg-[var(--signal-block)]',
-  accent: 'bg-[var(--accent-aegean)]',
-  neutral: 'bg-[var(--ink-primary)]',
+const DEFAULT_TONE_ICON: Record<StatusTone, () => React.ReactNode> = {
+  ok: () => (
+    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+  ),
+  warn: () => (
+    <AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+  ),
+  block: () => (
+    <AlertCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+  ),
+  accent: () => (
+    <Info className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+  ),
+  neutral: () => (
+    <Info className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+  ),
 };
 
 const PRESET_MAP: Record<
@@ -93,7 +104,6 @@ export function StatusBadge({
   tone,
   label,
   icon,
-  showDot = false,
   className,
   children,
   ...props
@@ -102,25 +112,22 @@ export function StatusBadge({
   const resolvedTone: StatusTone = tone ?? presetConfig?.tone ?? 'neutral';
   const resolvedLabel = label ?? presetConfig?.label;
   const resolvedIcon =
-    icon !== undefined ? icon : presetConfig ? presetConfig.renderIcon() : null;
+    icon !== undefined
+      ? icon
+      : presetConfig
+        ? presetConfig.renderIcon()
+        : DEFAULT_TONE_ICON[resolvedTone]();
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-[6px] px-2 py-0.5 text-[0.8125rem] font-medium leading-[1.35] whitespace-nowrap',
+        'inline-flex items-center gap-1.5 rounded-[4px] px-2 py-0.5 text-[0.8125rem] font-medium leading-[1.35] whitespace-nowrap',
         toneClasses[resolvedTone],
         className,
       )}
       {...props}
     >
-      {showDot ? (
-        <span
-          className={cn('h-1.5 w-1.5 rounded-full shrink-0', dotClasses[resolvedTone])}
-          aria-hidden="true"
-        />
-      ) : (
-        resolvedIcon
-      )}
+      {resolvedIcon}
       <span>{children ?? resolvedLabel}</span>
     </span>
   );
