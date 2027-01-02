@@ -114,7 +114,7 @@ components:
 
 # Design System: Çeşme Beach & Restoran Operasyon Platformu
 
-<!-- Pre-implementation normative design system built with Impeccable (Operate + Distill + Craft-Floor). Re-run /impeccable document after first coded module ships to sync live tokens and sidecar. -->
+<!-- Normative design system built with Impeccable (Operate + Distill + Craft-Floor). v1.1: Hardened spacing rhythm, silent-healthy rule, no dot-pills, no dev jargon, and 2-line sidebar venue wrapping. -->
 
 ## Overview
 
@@ -122,13 +122,14 @@ components:
 
 Bu platform bir vitrin veya pazarlama sitesi değil; Çeşme'nin 40°C öğle güneşinde 150 masalı bir beach club'ı ve gece yarısına uzanan restoran servisini tek bir hata olmadan yöneten bir **Operate (Operasyon)** aracıdır. Arayüzün en büyük başarısı, kullanıcının dikkatini kendi süsüne çekmemesi ve görevle kullanıcı arasındaki tüm engelleri yok etmesidir. Bir garson güneş altında tek elle 1 saniyede QR okutabilmeli, kasa personeli tereddüt etmeden borç kilidini okuyabilmeli, işletme sahibi aradığı her ayarı ilk bakışta bulabilmelidir.
 
-Görsel dilimiz bilinçli olarak **3 renkli, minimalist ve düz (flat)** bir disipline dayanır: sıcak kireçtaşı kağıt zemini, keskin kömür mürekkebi ve tek bir derin Ege laciverti ana vurgu. AI-slop alışkanlıklarının tamamı — mor/mavi gradyanlar, parlayan neon gölgeler, emoji ikonlar, cam/blur süsleri, kart içinde kartlar ve bağırarak konuşan büyük harfli üst etiketler — kesin olarak yasaktır.
+Görsel dilimiz bilinçli olarak **3 renkli, minimalist ve düz (flat)** bir disipline dayanır: sıcak kireçtaşı kağıt zemini, keskin kömür mürekkebi ve tek bir derin Ege laciverti ana vurgu. AI-slop alışkanlıklarının tamamı — mor/mavi gradyanlar, parlayan neon gölgeler, başında yuvarlak nokta olan renkli çerçeveli haplar (`● Çevrimiçi`, `● İzole mekan kabuğu`), başlık üstü etiket hapları, emoji ikonlar, cam/blur süsleri, kart içinde kartlar ve geliştirici jargonu — kesin olarak yasaktır.
 
 **Key Characteristics:**
 - **Görev Önceliği:** Her ekranda tek bir belirgin birincil aksiyon vardır; ikincil aksiyonlar sakin nötr yüzeyde kalır.
+- **Sessizlik = Sağlıklı:** Sistem normalken "Bağlantı aktif / Çevrimiçi" gibi sürekli yeşil nokta veya rozet gösterilmez; yalnızca gerçek bir kopma, kilit veya uyarı olduğunda görünür.
 - **Güneş Işığı Okunabilirliği:** Birincil metin kontrastı `16:1`, ana buton kontrastı `8.8:1` üzerindedir (WCAG AAA hedefi).
-- **Kazanılmış Tanıdıklık:** İcat edilmiş garip kontroller yerine herkesin ilk saniyede anladığı standart web bileşenleri (`Tailwind CSS` + `shadcn/ui Radix` + `Lucide Icons`).
-- **İmza Detay (Signature Move):** Tüm canlı sayılar, fiyatlar, masa numaraları ve QR sayaçları `IBM Plex Mono` + `tabular-nums` hizalamasıyla milimetrik kolon disipliniyle akar; canlı bağlantılı durum noktası yalnızca gerçekten canlı olan akışlarda (ör. Print Bridge bağlantısı, açık masa süresi) kullanılır.
+- **Kazanılmış Tanıdıklık:** İcat edilmiş garip kontroller yerine standart web bileşenleri (`Tailwind CSS` + `shadcn/ui Radix` + `Lucide Icons`).
+- **İmza Detay (Signature Move):** Tüm canlı sayılar, fiyatlar, masa numaraları ve QR sayaçları `IBM Plex Mono` + `tabular-nums` hizalamasıyla milimetrik kolon disipliniyle akar.
 
 ---
 
@@ -150,18 +151,19 @@ Arayüz kabuğu (chrome) katı bir **3 Renk Sistemi** ile çalışır; renk deko
   - Yalnızca ekranın **birincil aksiyon butonu**, aktif sol menü seçimi, klavye odak halkası (`focus-visible`) ve `Rezerve` masa etiketi için kullanılır.
   - **Müşteri Web App Marka Kuralı:** Çoklu kiracı (multi-tenant) yapıda her işletme Müşteri Ekranı'nda yalnızca bu 3. renk yuvasını (tek ana vurgu rengini) kendi marka rengiyle değiştirebilir; sistem kayıt sırasında beyaz metinle en az `4.5:1` kontrastı otomatik zorlar.
 
-### Operasyonel Sinyal Renkleri (Sadece Anlam Taşıyan Durumlar)
-Dekorasyon değil, hatayı önleyen yüksek hızlı durum sinyalleridir ve **asla tek başına renge güvenmeden mutlaka metin etiketi + ikon ile birlikte** kullanılır:
-- **Onay / Boş / Ödendi** (`#15803D` metin, `#F0FDF4` zemin): Masa `Boş`, hesap `Ödendi — Çıkabilir`, Print Bridge `Çevrimiçi`.
-- **Dikkat / Dolu / Bekliyor** (`#92400E` metin, `#FFFBEB` zemin): Masa `Dolu`, garson onayı bekleyen sipariş, kritik stok uyarısı, offline kuyruk şeridi.
-- **Engel / Kilit / Hata** (`#B91C1C` metin, `#FEF2F2` zemin): **Sıkı Hesap Kilidi** (`Ödenmemiş Borç`), Yönetici PIN zorla çıkış uyarısı, `Kara Liste` kapı uyarısı, başarısız yazıcı işi.
+### Operasyonel Sinyal Renkleri (Sadece Gerçek Durum Sinyali)
+Dekorasyon değil, hatayı önleyen yüksek hızlı durum sinyalleridir ve **asla renkli nokta (dot) veya parlak dış çerçeve olmadan, mutlaka metin etiketi + 14px Lucide ikon ile birlikte** kullanılır:
+- **Onay / Boş / Ödendi** (`#15803D` metin, `#F0FDF4` düz zemin): Masa `Boş`, hesap `Ödendi — Çıkabilir`.
+- **Dikkat / Dolu / Bekliyor** (`#92400E` metin, `#FFFBEB` düz zemin): Masa `Dolu`, garson onayı bekleyen sipariş, kritik stok uyarısı, offline kuyruk şeridi.
+- **Engel / Kilit / Hata** (`#B91C1C` metin, `#FEF2F2` düz zemin): **Sıkı Hesap Kilidi** (`Ödenmemiş Borç`), Yönetici PIN zorla çıkış uyarısı, `Kara Liste` kapı uyarısı, başarısız yazıcı işi.
 
 ### Fiziksel Ortam İstisnası: Mutfak Ekranı (KDS)
 - **KDS Koyu Zemini** (`#141416` zemin, `#1E1E22` sipariş fiş kartı, `#F4F4F5` metin): Karanlık veya buharlı mutfak/bar ortamında göz kamaşmasını önlemek için yalnızca Mutfak KDS ekranı koyu yüzeyde çalışır; tüm dış mekan/garson/admin/müşteri ekranları varsayılan yüksek kontrastlı aydınlık temadadır.
 
 ### Named Rules
 - **The 3-Color Chrome Rule.** Navigasyon, başlıklar, formlar ve butonların %95'i yalnızca Kireçtaşı yüzeyi, Kömür mürekkebi ve Derin Ege vurgusunu kullanır. Üçüncü bir dekoratif renk eklemek yasaktır.
-- **The Signal-Not-Paint Rule.** Yeşil, kehribar ve kırmızı asla büyük arka planlara, kart duvarlarına veya başlıklara boyanmaz; yalnızca küçük durum rozetlerinde, hata şeritlerinde ve kritik onay butonlarında görünür.
+- **The Silent-Healthy Rule.** Sistem ve ağ bağlantısı normalken ekranda "Bağlantı aktif", "Çevrimiçi" veya yeşil nokta gösterilmez. Sağlık sessizdir; yalnızca kopma, gecikme veya arıza olduğunda görünür uyarı çıkar.
+- **The Signal-Not-Paint Rule.** Yeşil, kehribar ve kırmızı asla büyük arka planlara, kart duvarlarına, başlıklara veya renkli çerçeveli haplara boyanmaz; yalnızca sakin, çerçevesiz düz durum etiketlerinde ve kritik hata şeritlerinde kullanılır.
 
 ---
 
@@ -180,39 +182,58 @@ Sabit `rem` ölçeği (`1.15–1.2` sıkı oran; akışkan `clamp()` kullanılma
 - **Figure Mono** (`500`, `0.9375rem` veya özet toplamda `1.5rem`, `font-variant-numeric: tabular-nums`): Fiyatlar, kalan borç, kişi sayısı ve sayaçlar; her tabloda sağa yaslı tek format (`1.450,00 TL`).
 
 ### Named Rules
-- **The Plain Sentence Rule.** Her başlık, buton, sekme ve grup etiketi düz Türkçe cümle düzeninde yazılır (`Canlı Operasyon`, `Masaya oturt`). Tamamı büyük harfli ve harf aralığı açılmış (`CANLI OPERASYON`, `tracking-widest`) üst etiketler kesin olarak yasaktır.
+- **The Plain Sentence Rule.** Her başlık, buton, sekme ve grup etiketi düz Türkçe cümle düzeninde yazılır (`Canlı Operasyon`, `Masaya oturt`). Tamamı büyük harfli ve harf aralığı açılmış üst etiketler (`CANLI OPERASYON`, `tracking-widest`) kesin olarak yasaktır.
+- **The Zero-Dev-Jargon Rule.** İşletme ve müşteri ekranlarında `PostgreSQL`, `Redis`, `epoch ms`, `RLS`, `00-foundation`, `İzole mekan kabuğu`, `API`, `UUID` gibi yazılım veya altyapı terimleri asla görünmez. Tüm metinler restoran sahibi, garson ve misafirin günlük Türkçe/İngilizce dilinde yazılır.
 
 ---
 
 ## Layout
 
-Tüm boşluklar katı **4px ızgarasına** oturur (`4, 8, 12, 16, 20, 24, 32px`). Gruplar içi boşluk her zaman gruplar arası boşluktan küçüktür; başlıklardan önceki üst boşluk, alt boşluktan büyüktür.
+Tüm boşluklar katı **4px ızgarasına** oturur ve aynı seviyedeki öğeler her ekranda **birebir aynı piksel aralığını** paylaşır.
+
+### Katı Boşluk Ritmi Tablosu (Strict Spacing Rhythm)
+
+| Bölge / İlişki | Sabit Değer | Tailwind Karşılığı | Kural |
+| :--- | :---: | :---: | :--- |
+| **İkon + Metin (Buton, Menü, Etiket içi)** | `8px` | `gap-2` | Tek tip, asla `6px` veya `10px` karışmaz |
+| **Üst Bar & Araç Çubuğu Öğeleri Arası** | `16px` | `gap-4` | Aynı satırdaki her kontrol arası eşit `16px` |
+| **Form Alanları / Kart İçi Satırlar Arası** | `16px` | `gap-4` | Tüm formlarda ve çekmecelerde sabit |
+| **Sayfa Bölümleri (Sections) Arası** | `24px` | `gap-6` | Kart/tablo blokları arası eşit ritim |
+| **Sol Menü Satırları Arası** | `4px` | `gap-1` | Grup içi sıkı bağ |
+| **Sol Menü Grupları Arası** | `24px` | `gap-6` | Gruplar arası net ayrım |
+| **Kart / Panel İç Boşluğu** | `20px–24px` | `p-5` / `p-6` | Eş düzey kartlar aynı padding'i alır |
 
 ### 1. İşletme Admin Paneli (Masaüstü `≥ 1024px` — Yönetici)
-- **Sabit Sol Menü (`240px` genişlik, `#F2F1ED` zemin, sağda `1px #E4E2DA` çizgi):** 12 modül kafa karıştırmaması için tam **3 mantıksal gruba** ayrılır; her satır `36px` yüksekliğinde, `18px` Lucide ikon + `10px` boşlukla hizalıdır:
-  - **Canlı Operasyon:** `Akış`, `Giriş / Çıkış`, `Masalar`, `Siparişler`, `Çağrılar`
-  - **Katalog & Stok:** `Menü`, `Envanter`, `Kampanyalar`
-  - **Yönetim:** `Müşteriler`, `Personeller`, `Şubeler` *(Faz 2)*, `Kurulum`
-- **Üst Bar (`56px` yükseklik, `#FFFFFF`):** Solda aktif sayfa adı, sağda yalnızca 3 sakin öğe: Print Bridge/Bağlantı durumu noktası, aktif personel + hızlı PIN değiştirme düğmesi ve (sadece o ekranın varsa) **tek birincil aksiyon butonu**.
-- **İçerik Alanı:** Akışkan genişlik (max `1440px`), sayfa kenar boşluğu `24px–32px`.
+- **Sabit Sol Menü (`256px` genişlik, `#F2F1ED` zemin, sağda `1px #E4E2DA` çizgi):**
+  - **Mekan Başlık Bloğu:** `min-h-14 py-3 px-4` — işletme adı tek satırda kelimenin ortasından `...` ile kesilmez; en fazla **2 satıra (`line-clamp-2`, `15px`, `leading-[1.3]`)** temizce sarar, altında `4px` boşlukla şube adı (`13px`, `#52525B`) yer alır.
+  - 12 modül **3 mantıksal gruba** ayrılır; her satır `36px` yüksekliğinde, `18px` Lucide ikon + `8px` (`gap-2`) boşlukla hizalıdır:
+    - **Canlı Operasyon:** `Akış`, `Giriş / Çıkış`, `Masalar`, `Siparişler`, `Çağrılar`
+    - **Katalog & Stok:** `Menü`, `Envanter`, `Kampanyalar`
+    - **Yönetim:** `Müşteriler`, `Personeller`, `Şubeler` *(Faz 2)*, `Kurulum`
+- **Üst Bar (`56px` yükseklik, `#FFFFFF`, `px-8`):**
+  - Solda aktif sayfa adı (`Page Title`).
+  - Sağda tek yatay çizgide, aralarında sabit **`16px` (`gap-4`)** boşlukla yalnızca 2 sakin öğe (sistem çevrimiçiyken bağlantı rozeti GÖSTERİLMEZ):
+    1. **Tek Birleşik Personel / PIN Geçiş Kontrolü** (`36px` yükseklik, `#FFFFFF`, `1px #E4E2DA` çizgi, `6px` köşe, `px-3`, `gap-2`, tek satır): `[KeyRound 16px]` **`Deniz Kaya`** `·` `Yönetici` — 2 satırlı dağınık metin ve ayrı "PIN değiştir" butonu yoktur; tıklayınca ortak cihaz hızlı PIN geçiş penceresi açılır.
+    2. *(Sadece o ekranda varsa)* **Tek Birincil Aksiyon Butonu** (`#0F4C81`, aynı `36px–40px` üst bar yüksekliğiyle tam hizalı).
+- **İçerik Alanı:** Akışkan genişlik (max `1440px`), sayfa kenar boşluğu `24px–32px`. Henüz kodlanmamış modüllerde geliştirici/servis tablosu yerine yalnızca tek sade boş durum mesajı gösterilir.
 
 ### 2. Garson & Kapı Görevlisi (Mobil `< 768px` — Tek Elle Saha Kullanımı)
 - Sol menü gizlenir; ekranın altında sabit **`64px` yüksekliğinde 4 sekmeli alt çubuk** bulunur:
   1. `QR Tara` *(Varsayılan odak — tek tık kamera açar)*
   2. `Masalar`
-  3. `Siparişler` *(Bekleyen müşteri onay rozeti ile)*
+  3. `Siparişler` *(Bekleyen müşteri onay sayısı ile)*
   4. `Çağrılar` *(Aktif çağrı sayısı ile)*
 - Tüm mobil aksiyon butonları ve masa seçim kutuları en az **`48px × 48px`** dokunma alanına sahiptir.
-- **Bağlantı Kopması Şeridi:** İnternet kesildiğinde en üstte sabit kehribar şerit görünür: `Bağlantı koptu · 2 işlem kuyrukta bekliyor`.
+- **Bağlantı Kopması Şeridi:** Yalnızca internet gerçekten kesildiğinde en üstte sabit kehribar şerit görünür: `İnternet bağlantısı koptu · 2 işlem kuyrukta bekliyor`.
 
 ### 3. Adisyon / Kasa (Tablet Yatay `≥ 768px`)
 - İki kolonlu bölünmüş ekran: Solda `%62` bölge/masa veya kategori/ürün ızgarası, sağda `%38` sabit canlı masa adisyonu ve altta sabit ödeme/onay çubuğu.
 
 ### 4. Müşteri Web App (Mobil Öncelikli, max `480px` ortalı)
-- Sıfır sol menü, sıfır karmaşa; tek kolonlu dikey akış:
-  - Üstte mekan logosu + küçük TR/EN dil değiştirici.
-  - İlk ekran (Giriş öncesi): 3 alanlı tek adım form (Telefon → SMS Kod → Ad-Soyad + KVKK).
-  - Giriş sonrası ana ekran: Ortada büyük yüksek kontrastlı **Dinamik TOTP QR Kartı** + 30 sn düz ilerleme çubuğu + altında aktif masa/hesap özeti ve sadece 2 sakin düğme (`Garson çağır`, `Hesap iste`) + `Menüyü gör`.
+- Sıfır sol menü, sıfır başlık üstü etiket/hap, sıfır teknik kod veya "Çevrimiçi" rozeti; tek kolonlu sade misafir akışı:
+  - Üstte mekan adı/logosu (en fazla 2 satıra sarabilir, kırpılmaz) + sade `TR / EN` dil düğmesi.
+  - Giriş öncesi: 3 alanlı tek adım form (Telefon → SMS Kod → Ad-Soyad + KVKK).
+  - Giriş sonrası: Ortada yüksek kontrastlı **Dinamik TOTP QR Kartı** + 30 sn düz ilerleme çubuğu + altında aktif masa/hesap özeti ve sadece 2 sakin düğme (`Garson çağır`, `Hesap iste`) + `Menüyü gör`.
 
 ---
 
@@ -223,57 +244,58 @@ Bu tasarım sistemi **düz tonal katmanlama (Flat Tonal Layering)** kullanır. K
 - **Seviye 0 (Zemin):** `#FAFAF8` — Gölge yok.
 - **Seviye 1 (Panel / Tablo / Kart):** `#FFFFFF` + `1px solid #E4E2DA` — Gölge yok.
 - **Seviye 2 (Açılır Menü / Çekmece / Kritik Modal):** `#FFFFFF` + `1px solid #C9C6BC` + tek yumuşak nötr gölge: `0 8px 24px rgba(24, 24, 27, 0.08)`.
-- **Renkli gölge, parıltı (glow) ve `backdrop-filter` dekorasyonu kesin olarak yoktur.** (Yalnızca kritik onay modallarında arkaplanı sakinleştirmek için düz `rgba(24, 24, 27, 0.45)` perde kullanılır.)
+- **Renkli gölge, parıltı (glow) ve `backdrop-filter` dekorasyonu kesin olarak yoktur.**
 
 ---
 
 ## Shapes
 
 Keskin, güvenilir ve düzenli köşe geometrisi kullanılır; "her şeyi hap (pill) yapma" alışkanlığı yasaktır:
-- **Kontroller (`6px`):** Butonlar, metin kutuları, seçiciler, tablo filtreleri ve küçük durum rozetleri (`4px–6px`).
+- **Kontroller (`6px`):** Butonlar, metin kutuları, seçiciler, tablo filtreleri ve durum etiketleri (`4px–6px`).
 - **Paneller & Kartlar (`10px`):** Veri tabloları, masa kartları, özet kutuları.
 - **Çekmece (Drawer) & Kritik Modallar (`14px`):** Sağdan açılan detay çekmeceleri ve Yönetici PIN onay pencereleri.
 - **İç İçe Yarıçap Kuralı:** İç öğenin yarıçapı dış kapsayıcının yarıçapından küçük olur (`iç = dış - boşluk`, minimum `4px`).
-- **Tek Taraflı Kalın Şerit Yasağı:** Kartların sol kenarına kalın renkli şerit (`border-l-4`) çekilmez; durum her zaman açık bir metin rozeti + küçük ikonla gösterilir.
+- **Tek Taraflı Kalın Şerit Yasağı:** Kartların sol kenarına kalın renkli şerit (`border-l-4`) çekilmez.
 
 ---
 
 ## Components
 
-Tüm etkileşimli bileşenler `shadcn/ui (Radix)` temelli olup şu **7 durumu eksiksiz** taşır: `default`, `hover`, `focus-visible` (`2px solid #0F4C81`, `2px offset`), `active` (`scale(0.98)`), `disabled` (`opacity: 0.45`, `cursor: not-allowed`), `loading` (iskelet/skeleton veya satır içi spinner + metin sabit), `error` (`#B91C1C` sınır + altında net çözüm mesajı).
+Tüm etkileşimli bileşenler `shadcn/ui (Radix)` temelli olup şu **7 durumu eksiksiz** taşır: `default`, `hover`, `focus-visible` (`2px solid #0F4C81`, `2px offset`), `active` (`scale(0.98)`), `disabled` (`opacity: 0.45`, `cursor: not-allowed`), `loading` (iskelet/skeleton), `error` (`#B91C1C` sınır + altında net çözüm mesajı).
 
 ### 1. Buttons (Sadece 3 Varyant + 1 Tehlikeli)
-- **Birincil (Primary):** `#0F4C81` zemin, `#FFFFFF` metin, `44px` masaüstü / `48px` mobil yükseklik, `6px` köşe. Her görünümde/modalda **en fazla 1 tane**.
+- **Birincil (Primary):** `#0F4C81` zemin, `#FFFFFF` metin, `44px` masaüstü / `48px` mobil yükseklik (üst barda kompakt `36px`), `6px` köşe, ikon+metin `8px` (`gap-2`). Her görünümde **en fazla 1 tane**.
 - **İkincil (Secondary):** `#FFFFFF` zemin, `1px solid #C9C6BC`, `#18181B` metin.
 - **Sessiz (Ghost):** Şeffaf zemin, `#52525B` metin, hover'da `#F2F1ED`.
 - **Tehlikeli / Kilit Aksiyonu (Danger):** `#B91C1C` zemin, `#FFFFFF` metin — yalnızca iptal, silme veya Yönetici Zorla Çıkış onayında.
 
-### 2. Status Badges (Durum Rozetleri)
-- Küçük `6px` köşeli, `13px` orta ağırlıkta metin + `14px` Lucide ikon (veya `6px` nokta).
-- Sabit sözlük: `Boş` (Yeşil iz), `Dolu` (Kehribar iz), `Rezerve` (Ege izi), `Ödendi — Çıkış bekliyor` (Yeşil iz + kilit açık ikonu), `Borç kilidi` (Kırmızı iz + kilit ikonu), `VIP` (Kömür çerçeveli nötr), `Kara liste` (Kırmızı iz + uyarı üçgeni).
+### 2. Status Labels (`StatusBadge` — Noktasız, Çerçevesiz, Sade)
+- **Yuvarlak nokta (`showDot`) ve parlak renkli dış çerçeve (`border-[#BBF7D0]` / `border-[#BFDBFE]`) kesin olarak yasaktır.**
+- Görünüm: `4px` köşeli, `px-2 py-0.5`, `13px` orta ağırlıkta metin + `14px` tek çizgi Lucide ikon (`gap-1.5`), çerçevesiz yumuşak düz zemin (`#F0FDF4`, `#FFFBEB`, `#FEF2F2`, `#EFF6FF` veya nötr `#F2F1ED`).
+- Sabit sözlük: `Boş`, `Dolu`, `Rezerve`, `Ödendi — Çıkış bekliyor`, `Borç kilidi`, `VIP`, `Kara liste`. *"Çevrimiçi / Bağlantı aktif / İzole mekan kabuğu"* için rozet üretilmez.
 
 ### 3. Data Tables (Envanter, Müşteriler, Aktif Girişler, Akış)
 - Başlık satırı `#F2F1ED`, satır yüksekliği `48px`, satır arası `1px #E4E2DA` çizgi; zebra boyama yok.
 - Metinler sola, tüm sayılar ve tutarlar `IBM Plex Mono` ile sağa hizalı.
-- Yüklenirken tam ekran dönen spinner yerine satır iskeleti (**skeleton rows**) gösterilir.
-- Boş durumlar ("Henüz kayıt yok" değil) doğrudan ne yapılacağını söyler: ör. `Bu bölgede aktif giriş yok` + `QR tara` aksiyonu.
+- Yüklenirken satır iskeleti (**skeleton rows**) gösterilir.
+- Boş durumlar doğrudan tek net cümle ve (varsa) tek aksiyon içerir; geliştirici/mimari açıklaması içermez.
 
 ### 4. Drawer (Detay) vs Blocking Modal (Yüksek Risk)
-- **Sağdan Çekmece / Alt Sheet (`Drawer`):** Masa detayı, müşteri profili, manuel misafir ekleme ve düzenleme formları için kullanılır (arka plandaki masa haritası bağlamı kaybolmaz).
-- **Engelleyici Modal (`Dialog`):** Yalnızca geri dönüşü kritik aksiyonlarda kullanılır: **Yönetici PIN Doğrulama** (4–6 büyük rakam tuş takımı + zorunlu gerekçe seçici), **Sıkı Hesap Kilidi Engeli**, **Masa Taşıma Onayı**.
+- **Sağdan Çekmece / Alt Sheet (`Drawer`):** Masa detayı, müşteri profili, manuel misafir ekleme ve düzenleme formları için kullanılır.
+- **Engelleyici Modal (`Dialog`):** Yalnızca kritik onaylarda kullanılır: **Yönetici PIN Doğrulama**, **Ortak Cihaz Personel PIN Geçişi**, **Sıkı Hesap Kilidi Engeli**, **Masa Taşıma Onayı**.
 
 ### 5. İmza Bileşenler (Modül 1: Giriş / Çıkış Ekran Anatomisi)
 - **Akıllı QR Tarayıcı Ekranı (Garson Mobil):**
-  - Ekranın üst `%55`'i sade kamera vizörü (sadece ince beyaz köşe kılavuzları, gereksiz lazer animasyonu yok).
+  - Ekranın üst `%55`'i sade kamera vizörü (sadece ince beyaz köşe kılavuzları, lazer animasyonu yok).
   - Alt `%45`'te tek tık **`Manuel misafir girişi`** ve son 3 tarama özeti.
   - QR okunduğu anda alttan temiz **Sonuç Kartı (Bottom Sheet)** açılır:
-    - *Giriş ise:* Müşteri Ad-Soyad, geçmiş ziyaret sayısı (`4. ziyaret`), varsa `VIP` / kırmızı `Kara liste` bandı, Bölge filtreli masa seçici, `+ Refakatçi` sayacı (`- 0 +`) ve tek büyük **`Masaya oturt`** butonu.
-    - *Çıkış ise:* Oturduğu masa (`Plaj 14`), refakatçi sayısı, `IBM Plex Mono` ile Kalan Borç (`0,00 TL` veya `1.450,00 TL`). Borç `0,00 TL` ise yeşil **`Çıkışı onayla`**; borç `> 0` ise kırmızı **`Açık hesap var — Çıkış engellendi`** kartı ve altında yalnızca Yönetici için sessiz **`Yönetici PIN ile zorla kapat`** bağlantısı.
+    - *Giriş ise:* Müşteri Ad-Soyad, geçmiş ziyaret sayısı (`4. ziyaret`), varsa `VIP` / kırmızı `Kara liste` etiketi, Bölge filtreli masa seçici, `+ Refakatçi` sayacı (`- 0 +`) ve tek büyük **`Masaya oturt`** butonu.
+    - *Çıkış ise:* Oturduğu masa (`Plaj 14`), refakatçi sayısı, `IBM Plex Mono` ile Kalan Borç (`0,00 TL` veya `1.450,00 TL`). Borç `0,00 TL` ise **`Çıkışı onayla`**; borç `> 0` ise kırmızı **`Açık hesap var — Çıkış engellendi`** kartı ve altında yalnızca Yönetici için sessiz **`Yönetici PIN ile zorla kapat`** bağlantısı.
 
 ### Motion (Hareket Kuralları)
-- Tüm durum geçişleri **`150ms–200ms`**, `cubic-bezier(0.2, 0, 0, 1)` (hızlı çıkış, sıfır yaylanma).
+- Tüm durum geçişleri **`150ms–200ms`**, `cubic-bezier(0.2, 0, 0, 1)`.
 - Yalnızca `color`, `background-color`, `border-color`, `opacity` ve `transform` canlandırılır.
-- Sayfa açılışında sırayla uçan kartlar, sürekli yanıp sönen `animate-pulse` rozetler veya dekoratif animasyonlar kesin olarak yasaktır.
+- Açılış animasyonu, `animate-pulse` veya dekoratif hareket kesin olarak yasaktır.
 
 ---
 
@@ -281,18 +303,18 @@ Tüm etkileşimli bileşenler `shadcn/ui (Radix)` temelli olup şu **7 durumu ek
 
 ### Do:
 - **Do** tüm arayüz kabuğunu 3 renk disiplininde tut (`#FAFAF8` / `#FFFFFF` yüzey, `#18181B` mürekkep, `#0F4C81` tek ana vurgu).
-- **Do** her ekranda ve pencerede yalnızca **1 adet birincil (`#0F4C81`) buton** bulundur; diğer aksiyonları ikincil veya sessiz yap.
+- **Do** aynı satırdaki tüm üst bar ve araç çubuğu öğeleri arasında birebir eşit **`16px` (`gap-4`)** boşluk ve tek yatay hizalama kullan.
+- **Do** normal/çevrimiçi durumda bağlantı göstergesi gizle (**Sessizlik = Sağlıklı**); yalnızca kesinti/arızada uyarı göster.
+- **Do** işletme adını sol menüde ve müşteri üst barında `line-clamp-2` ile temizce sar; asla kelimenin ortasından `...` ile kırpma.
+- **Do** her ekranda ve pencerede yalnızca **1 adet birincil (`#0F4C81`) buton** bulundur.
 - **Do** tüm fiyat, borç, saat ve sayaç değerlerini `IBM Plex Mono` + `tabular-nums` ile tek formatta (`1.450,00 TL`) sağa yaslı yaz.
 - **Do** garson ve adisyon dokunmatik kontrollerini en az `48px` yüksekliğinde, metinleri en az `13px` (`15px` gövde) boyutunda tasarla.
-- **Do** tüm ikonları yalnızca `Lucide Icons` setinden, tek çizgi kalınlığında (`1.75px`) ve metin rengiyle aynı tonda kullan.
-- **Do** hata ve kilit mesajlarında sorunu ve çözümü düz Türkçe ile net yaz (`Hesap ödenmedi (Kalan: 1.450,00 TL). Ödeme alındıktan sonra tekrar okutun.`).
-- **Do** her bileşende `hover`, `focus-visible`, `disabled`, `loading (skeleton)` ve `error` durumlarını eksiksiz uygula.
+- **Do** tüm ikonları yalnızca `Lucide Icons` setinden, tek çizgi kalınlığında (`1.75px`) kullan.
 
 ### Don't:
-- **Don't** gradyan arka plan, gradyan buton, gradyan metin, neon parıltı (glow), renkli gölge veya cam/blur süslemesi kullanma.
-- **Don't** arayüz etiketlerinde, butonlarda, menülerde veya başlıklarda emoji (`🔥`, `✨`, `👋`, `🍽️`) kullanma.
-- **Don't** tamamı büyük harfli ve harf aralığı açılmış üst başlık/kicker (`CANLI OPERASYON`, `HIZLI İŞLEMLER`) veya ünlem işaretli (`Hoş geldiniz!`, `Başarılı!`) metinler yazma.
-- **Don't** kart içinde kart yerleştirme veya kartların sol kenarına kalın renkli şerit (`border-l-4`) ekleme.
-- **Don't** 3 renk disiplini dışına çıkıp her kategoriye veya KPI kutusuna farklı gökkuşağı rengi verme; yeşil/kehribar/kırmızıyı yalnızca gerçek durum sinyallerine sakla.
-- **Don't** garsonun veya müşterinin ekranını süslü mini grafiklerle (sparkline), gereksiz karşılama banner'larıyla veya açılış animasyonlarıyla kalabalıklaştırma.
-- **Don't** basit düzenleme formları için gereksiz orta ekran modalları açma; bağlamı koruyan yan çekmece (drawer) veya satır içi düzenleme kullan.
+- **Don't** başında renkli yuvarlak nokta (`●`) olan çerçeveli durum hapları (`● Çevrimiçi`, `● İzole mekan kabuğu`, `● Bağlantı aktif`, `● Yönetici`) kullanma.
+- **Don't** başlıkların üstüne küçük etiket/rozet (eyebrow/kicker pill) yerleştirme.
+- **Don't** işletme veya müşteri ekranlarında `PostgreSQL`, `Redis`, `epoch ms`, `RLS`, `00-foundation`, `İzole mekan kabuğu` gibi teknik geliştirici terimleri gösterme.
+- **Don't** üst barda 2 satırlı havada duran isim/rol metni ile ayrı "PIN değiştir" butonunu yan yana sıkıştırma; tek satır birleşik `[🔑 Ad Soyad · Rol]` kontrolü kullan.
+- **Don't** gradyan, glow, renkli gölge, cam/blur süslemesi, emoji ikon, tamamı büyük harfli üst etiket (`tracking-widest`), kart içinde kart, sol kalın şerit (`border-l-4`) veya ünlem işareti kullanma.
+- **Don't** aynı bileşen grubunda keyfi farklı boşluklar (`gap-2` ile `gap-3` karıştırmak gibi) kullanma; Katı Boşluk Ritmi Tablosu'na uy.
