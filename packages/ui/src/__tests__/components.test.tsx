@@ -38,17 +38,29 @@ describe('@cesme/ui foundation components', () => {
     );
   });
 
-  it('renders StatusBadge presets with explicit Turkish text labels', () => {
-    render(
+  it('renders borderless StatusBadge labels with 14px Lucide icons and no dot pills', () => {
+    const { container } = render(
       <div>
         <StatusBadge preset="available" />
         <StatusBadge preset="occupied" />
         <StatusBadge preset="debt_lock" />
+        <StatusBadge tone="warn" label="Kritik stok" />
       </div>,
     );
-    expect(screen.getByText('Boş')).toBeInTheDocument();
-    expect(screen.getByText('Dolu')).toBeInTheDocument();
-    expect(screen.getByText('Borç kilidi')).toBeInTheDocument();
+
+    const available = screen.getByText('Boş').parentElement;
+    const occupied = screen.getByText('Dolu').parentElement;
+    const debtLock = screen.getByText('Borç kilidi').parentElement;
+    const customWarn = screen.getByText('Kritik stok').parentElement;
+
+    for (const badge of [available, occupied, debtLock, customWarn]) {
+      expect(badge).toBeInTheDocument();
+      expect(badge?.className).toContain('rounded-[4px]');
+      expect(badge?.className).not.toMatch(/\bborder\b/);
+      expect(badge?.querySelector('svg')).toBeInTheDocument();
+    }
+
+    expect(container.querySelector('.rounded-full')).not.toBeInTheDocument();
   });
 
   it('renders OfflineBanner only when offline with pending queue count', () => {
@@ -85,8 +97,9 @@ describe('@cesme/ui foundation components', () => {
     });
   });
 
-  it('renders OperationsShell with 3 desktop groups and 4 mobile waiter tabs', () => {
-    render(
+  it('renders OperationsShell with silent-healthy top bar, unified staff/PIN control, and 256px sidebar', () => {
+    const onOpenPinSwitch = vi.fn();
+    const { rerender } = render(
       <OperationsShell
         venueName="Çeşme Pilot Beach & Restoran"
         branchName="Ana Şube"
@@ -94,7 +107,7 @@ describe('@cesme/ui foundation components', () => {
         activePath="/tables"
         staffName="Deniz Kaya"
         staffRoleLabel="Yönetici"
-        onOpenPinSwitch={() => undefined}
+        onOpenPinSwitch={onOpenPinSwitch}
       >
         <div>İçerik</div>
       </OperationsShell>,
@@ -104,6 +117,46 @@ describe('@cesme/ui foundation components', () => {
     expect(screen.getByText('Katalog & Stok')).toBeInTheDocument();
     expect(screen.getByText('Yönetim')).toBeInTheDocument();
     expect(screen.getByText('QR Tara')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'PIN değiştir' })).toBeInTheDocument();
+
+    // Silent-healthy: no online connection indicator in top bar or banner
+    expect(screen.queryByText('Bağlantı aktif')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    // Unified single-line staff/PIN switch button (replaces separate "PIN değiştir")
+    expect(screen.queryByRole('button', { name: 'PIN değiştir' })).not.toBeInTheDocument();
+    const staffPinButton = screen.getByRole('button', {
+      name: 'Deniz Kaya · Yönetici',
+    });
+    expect(staffPinButton).toBeInTheDocument();
+    expect(staffPinButton.className).toContain('h-9');
+    fireEvent.click(staffPinButton);
+    expect(onOpenPinSwitch).toHaveBeenCalledTimes(1);
+
+    // 256px sidebar and 2-line venue name wrapping
+    const sidebar = screen.getByRole('complementary', { name: 'Ana menü' });
+    expect(sidebar.className).toContain('lg:w-[256px]');
+    const venueTitle = screen.getByText('Çeşme Pilot Beach & Restoran');
+    expect(venueTitle.className).toContain('line-clamp-2');
+    expect(venueTitle.className).not.toContain('truncate');
+
+    // Offline banner appears only when connectionStatus is offline
+    rerender(
+      <OperationsShell
+        venueName="Çeşme Pilot Beach & Restoran"
+        branchName="Ana Şube"
+        pageTitle="Masalar"
+        activePath="/tables"
+        staffName="Deniz Kaya"
+        staffRoleLabel="Yönetici"
+        connectionStatus="offline"
+        pendingOfflineCount={2}
+        onOpenPinSwitch={onOpenPinSwitch}
+      >
+        <div>İçerik</div>
+      </OperationsShell>,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Bağlantı koptu · 2 işlem kuyrukta bekliyor',
+    );
   });
 });

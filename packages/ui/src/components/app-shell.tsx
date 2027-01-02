@@ -135,18 +135,18 @@ export function OperationsShell({
         {/* Desktop 3-Group Sidebar (>= 1024px) */}
         <aside
           aria-label="Ana menü"
-          className="hidden lg:flex lg:w-[240px] lg:shrink-0 lg:flex-col lg:border-r lg:border-[var(--border-hairline)] lg:bg-[var(--surface-subtle)]"
+          className="hidden lg:flex lg:w-[256px] lg:shrink-0 lg:flex-col lg:border-r lg:border-[var(--border-hairline)] lg:bg-[var(--surface-subtle)]"
         >
-          <div className="flex h-14 flex-col justify-center border-b border-[var(--border-hairline)] px-4">
-            <span className="truncate text-[0.9375rem] font-semibold leading-[1.25] text-[var(--ink-primary)]">
+          <div className="flex min-h-14 flex-col justify-center border-b border-[var(--border-hairline)] px-4 py-3">
+            <span className="line-clamp-2 text-[0.9375rem] font-semibold leading-[1.3] text-[var(--ink-primary)]">
               {venueName}
             </span>
-            <span className="truncate text-[0.8125rem] text-[var(--ink-secondary)]">
+            <span className="mt-1 truncate text-[0.8125rem] leading-[1.4] text-[var(--ink-secondary)]">
               {branchName}
             </span>
           </div>
 
-          <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
+          <nav className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
             {DESKTOP_NAV_GROUPS.map((group) => (
               <div key={group.label} className="flex flex-col gap-1">
                 <div className="px-2 pb-1 text-[0.8125rem] font-medium text-[var(--ink-muted)]">
@@ -165,7 +165,7 @@ export function OperationsShell({
                       onClick={(e) => handleLinkClick(e, item.href)}
                       aria-current={isActive ? 'page' : undefined}
                       className={cn(
-                        'flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[0.875rem] font-medium leading-[1.35]',
+                        'flex h-9 items-center gap-2 rounded-[6px] px-2 text-[0.875rem] font-medium leading-[1.35]',
                         'transition-[color,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)]',
                         isActive
                           ? 'bg-[var(--accent-aegean-tint)] text-[var(--accent-aegean)]'
@@ -179,7 +179,7 @@ export function OperationsShell({
                       />
                       <span className="flex-1 truncate">{item.label}</span>
                       {item.badge ? (
-                        <span className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--surface-card)] px-1.5 py-0.5 text-[0.75rem] font-normal text-[var(--ink-muted)]">
+                        <span className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2 py-0.5 text-[0.75rem] font-normal text-[var(--ink-muted)]">
                           {item.badge}
                         </span>
                       ) : null}
@@ -207,7 +207,7 @@ export function OperationsShell({
 
         {/* Main Column */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Top Bar (56px, calm 3-item right group) */}
+          {/* Top Bar (56px, silent-healthy right group with strict 16px rhythm) */}
           <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 lg:px-8">
             <div className="min-w-0">
               <h1 className="truncate text-[1.25rem] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--ink-primary)] lg:text-[1.5rem]">
@@ -215,52 +215,50 @@ export function OperationsShell({
               </h1>
             </div>
 
-            <div className="flex items-center gap-3">
-              {/* Item 1: Connection / Print Bridge Status */}
-              <div
-                className="hidden items-center gap-2 text-[0.8125rem] font-medium text-[var(--ink-secondary)] sm:flex"
-                aria-label="Bağlantı durumu"
-              >
-                <span
+            <div className="flex shrink-0 items-center gap-4">
+              {/* Item 1: Unified Single-Line Staff / Fast PIN Switch Control */}
+              {onOpenPinSwitch ? (
+                <button
+                  type="button"
+                  onClick={onOpenPinSwitch}
+                  title="Hızlı PIN geçişi"
                   className={cn(
-                    'h-2 w-2 rounded-full',
-                    isOffline
-                      ? 'bg-[var(--signal-warn)]'
-                      : 'bg-[var(--signal-ok)]',
+                    'inline-flex h-9 max-w-[220px] items-center gap-2 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 text-[0.875rem] leading-[1.35] text-[var(--ink-primary)] sm:max-w-none',
+                    'transition-[color,background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)]',
+                    'hover:bg-[var(--surface-subtle)] active:scale-[0.98]',
+                    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-aegean)]',
                   )}
-                  aria-hidden="true"
-                />
-                <span>{isOffline ? 'Çevrimdışı' : 'Bağlantı aktif'}</span>
-              </div>
-
-              {/* Item 2: Active Staff + Fast PIN Switch */}
-              <div className="flex items-center gap-2">
-                <div className="hidden flex-col items-end md:flex">
-                  <span className="text-[0.875rem] font-medium leading-[1.2] text-[var(--ink-primary)]">
-                    {staffName}
+                >
+                  <KeyRound
+                    className="h-4 w-4 shrink-0 text-[var(--ink-secondary)]"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate whitespace-nowrap">
+                    <span className="font-medium text-[var(--ink-primary)]">
+                      {staffName}
+                    </span>
+                    <span className="text-[var(--ink-muted)]">{' · '}</span>
+                    <span className="font-normal text-[var(--ink-secondary)]">
+                      {staffRoleLabel}
+                    </span>
                   </span>
-                  <span className="text-[0.8125rem] leading-[1.2] text-[var(--ink-muted)]">
-                    {staffRoleLabel}
+                </button>
+              ) : (
+                <div className="inline-flex h-9 max-w-[220px] items-center gap-2 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 text-[0.875rem] leading-[1.35] text-[var(--ink-primary)] sm:max-w-none">
+                  <span className="truncate whitespace-nowrap">
+                    <span className="font-medium text-[var(--ink-primary)]">
+                      {staffName}
+                    </span>
+                    <span className="text-[var(--ink-muted)]">{' · '}</span>
+                    <span className="font-normal text-[var(--ink-secondary)]">
+                      {staffRoleLabel}
+                    </span>
                   </span>
                 </div>
-                {onOpenPinSwitch ? (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={onOpenPinSwitch}
-                    className="min-h-[40px]"
-                  >
-                    <KeyRound
-                      className="h-4 w-4 shrink-0"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span>PIN değiştir</span>
-                  </Button>
-                ) : null}
-              </div>
+              )}
 
-              {/* Item 3: Optional Single Primary Action */}
+              {/* Item 2: Optional Single Primary Action */}
               {primaryAction ? <div className="hidden sm:block">{primaryAction}</div> : null}
             </div>
           </header>
