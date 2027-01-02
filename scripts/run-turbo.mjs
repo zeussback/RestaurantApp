@@ -1,11 +1,15 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 
+const require = createRequire(import.meta.url);
+
 /**
- * Invokes Turborepo safely even when pnpm v12 is installed with its shebang-less
- * POSIX fallback shim (which causes Rust's direct execve in turbo to return ENOEXEC).
+ * Invokes Turborepo safely across Windows/macOS/Linux:
+ * - Spawns turbo's Node entrypoint via process.execPath (avoids Windows Node 22+ EINVAL on .cmd files).
+ * - Wraps pnpm v12's shebang-less POSIX fallback shim when needed (avoids ENOEXEC in turbo).
  */
 function resolvePnpmPath(envPath) {
   const dirs = (envPath || '').split(path.delimiter).filter(Boolean);
@@ -64,14 +68,14 @@ if (pnpmPath && process.platform !== 'win32' && needsShebangShim(pnpmPath)) {
   env.PATH = `${tempShimDir}${path.delimiter}${env.PATH || ''}`;
 }
 
-const turboBin = path.resolve(
-  process.cwd(),
-  'node_modules',
-  '.bin',
-  process.platform === 'win32' ? 'turbo.cmd' : 'turbo',
-);
+let turboEntrypoint;
+try {
+  turboEntrypoint = require.resolve('turbo/bin/turbo');
+} catch {
+  turboEntrypoint = path.resolve(process.cwd(), 'node_modules', 'turbo', 'bin', 'turbo');
+}
 
-const result = spawnSync(turboBin, args, {
+const result = spawnSync(process.execPath, [turboEntrypoint, ...args], {
   stdio: 'inherit',
   env,
 });
