@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cesme-postgres
+    restart: unless-stopped
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cesme_app}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-cesme_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-cesme_admin_dev_pass}
+      POSTGRES_APP_USER: ${POSTGRES_APP_USER:-cesme_app}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:-cesme_app_dev_pass}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init-roles.sh:/docker-entrypoint-initdb.d/01-init-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ADMIN_USER:-cesme_admin} -d ${POSTGRES_DB:-cesme_app}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: cesme-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,262 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  WAITER
+  KITCHEN
+}
+
+enum BusinessDayStatus {
+  OPEN
+  CLOSED
+}
+
+enum ZoneType {
+  BEACH
+  CABANA
+  RESTAURANT
+  BAR
+}
+
+enum MinSpendMode {
+  NONE
+  PER_TABLE
+  PER_PERSON
+}
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  RESERVED
+}
+
+enum TableSessionStatus {
+  OPEN
+  CLOSED
+}
+
+enum BillingStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+}
+
+enum AuditSeverity {
+  INFO
+  WARN
+  HIGH
+}
+
+model Tenant {
+  id             String   @id @default(uuid()) @db.Uuid
+  slug           String   @unique @db.VarChar(64)
+  shortCode      String   @unique @map("short_code") @db.VarChar(16)
+  name           String   @db.VarChar(160)
+  brandAccentHex String   @default("#0F4C81") @map("brand_accent_hex") @db.VarChar(7)
+  logoUrl        String?  @map("logo_url") @db.Text
+  kvkkText       String   @map("kvkk_text") @db.Text
+  kvkkVersion    String   @map("kvkk_version") @db.VarChar(32)
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branches           Branch[]
+  users              User[]
+  businessDays       BusinessDay[]
+  zones              Zone[]
+  diningTables       DiningTable[]
+  tableSessions      TableSession[]
+  auditEvents        AuditEvent[]
+  idempotencyRecords IdempotencyRecord[]
+
+  @@map("tenants")
+}
+
+model Branch {
+  id                   String   @id @default(uuid()) @db.Uuid
+  tenantId             String   @map("tenant_id") @db.Uuid
+  slug                 String   @db.VarChar(64)
+  name                 String   @db.VarChar(160)
+  businessDayStartHour Int      @default(6) @map("business_day_start_hour")
+  timezone             String   @default("Europe/Istanbul") @db.VarChar(64)
+  isActive             Boolean  @default(true) @map("is_active")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  users         User[]
+  businessDays  BusinessDay[]
+  zones         Zone[]
+  diningTables  DiningTable[]
+  tableSessions TableSession[]
+  auditEvents   AuditEvent[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId])
+  @@map("branches")
+}
+
+model User {
+  id                String    @id @default(uuid()) @db.Uuid
+  tenantId          String    @map("tenant_id") @db.Uuid
+  branchId          String    @map("branch_id") @db.Uuid
+  fullName          String    @map("full_name") @db.VarChar(160)
+  email             String?   @db.VarChar(160)
+  phoneE164         String    @map("phone_e164") @db.VarChar(20)
+  passwordHash      String    @map("password_hash") @db.Text
+  pinHash           String?   @map("pin_hash") @db.Text
+  pinFailedAttempts Int       @default(0) @map("pin_failed_attempts")
+  pinLockedUntil    DateTime? @map("pin_locked_until") @db.Timestamptz(6)
+  role              UserRole
+  permissions       Json      @default("{}") @db.JsonB
+  isActive          Boolean   @default(true) @map("is_active")
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch      Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  auditEvents AuditEvent[] @relation("AuditActor")
+
+  @@index([tenantId, branchId])
+  @@index([tenantId, email])
+  @@index([tenantId, phoneE164])
+  @@map("users")
+}
+
+model BusinessDay {
+  id           String            @id @default(uuid()) @db.Uuid
+  tenantId     String            @map("tenant_id") @db.Uuid
+  branchId     String            @map("branch_id") @db.Uuid
+  businessDate DateTime          @map("business_date") @db.Date
+  openedAt     DateTime          @default(now()) @map("opened_at") @db.Timestamptz(6)
+  closedAt     DateTime?         @map("closed_at") @db.Timestamptz(6)
+  status       BusinessDayStatus @default(OPEN)
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch        Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  tableSessions TableSession[]
+
+  @@index([tenantId, branchId, businessDate])
+  @@map("business_days")
+}
+
+model Zone {
+  id                    String       @id @default(uuid()) @db.Uuid
+  tenantId              String       @map("tenant_id") @db.Uuid
+  branchId              String       @map("branch_id") @db.Uuid
+  name                  String       @db.VarChar(120)
+  zoneType              ZoneType     @map("zone_type")
+  sortOrder             Int          @default(0) @map("sort_order")
+  defaultMinSpendMode   MinSpendMode @default(NONE) @map("default_min_spend_mode")
+  defaultMinSpendAmount Decimal      @default(0) @map("default_min_spend_amount") @db.Decimal(12, 2)
+  deletedAt             DateTime?    @map("deleted_at") @db.Timestamptz(6)
+  createdAt             DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch       Branch        @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  diningTables DiningTable[]
+
+  @@index([tenantId, branchId, sortOrder])
+  @@map("zones")
+}
+
+model DiningTable {
+  id                     String        @id @default(uuid()) @db.Uuid
+  tenantId               String        @map("tenant_id") @db.Uuid
+  branchId               String        @map("branch_id") @db.Uuid
+  zoneId                 String        @map("zone_id") @db.Uuid
+  code                   String        @db.VarChar(32)
+  name                   String        @db.VarChar(120)
+  capacity               Int           @default(2)
+  status                 TableStatus   @default(AVAILABLE)
+  minSpendModeOverride   MinSpendMode? @map("min_spend_mode_override")
+  minSpendAmountOverride Decimal?      @map("min_spend_amount_override") @db.Decimal(12, 2)
+  version                Int           @default(1)
+  deletedAt              DateTime?     @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch        Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  zone          Zone           @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+  tableSessions TableSession[]
+
+  @@index([tenantId, branchId, zoneId])
+  @@index([tenantId, branchId, status])
+  @@map("dining_tables")
+}
+
+model TableSession {
+  id                     String             @id @default(uuid()) @db.Uuid
+  tenantId               String             @map("tenant_id") @db.Uuid
+  branchId               String             @map("branch_id") @db.Uuid
+  businessDayId          String             @map("business_day_id") @db.Uuid
+  tableId                String             @map("table_id") @db.Uuid
+  status                 TableSessionStatus @default(OPEN)
+  billingStatus          BillingStatus      @default(UNPAID) @map("billing_status")
+  billableGuestCount     Int                @default(0) @map("billable_guest_count")
+  minSpendModeSnapshot   MinSpendMode       @default(NONE) @map("min_spend_mode_snapshot")
+  minSpendAmountSnapshot Decimal            @default(0) @map("min_spend_amount_snapshot") @db.Decimal(12, 2)
+  ordersTotal            Decimal            @default(0) @map("orders_total") @db.Decimal(12, 2)
+  paidTotal              Decimal            @default(0) @map("paid_total") @db.Decimal(12, 2)
+  version                Int                @default(1)
+  openedAt               DateTime           @default(now()) @map("opened_at") @db.Timestamptz(6)
+  closedAt               DateTime?          @map("closed_at") @db.Timestamptz(6)
+
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch      Branch      @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  businessDay BusinessDay @relation(fields: [businessDayId], references: [id], onDelete: Restrict)
+  table       DiningTable @relation(fields: [tableId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, branchId, businessDayId, status])
+  @@index([tenantId, tableId, status])
+  @@map("table_sessions")
+}
+
+model AuditEvent {
+  id          String        @id @default(uuid()) @db.Uuid
+  tenantId    String        @map("tenant_id") @db.Uuid
+  branchId    String        @map("branch_id") @db.Uuid
+  actorUserId String?       @map("actor_user_id") @db.Uuid
+  severity    AuditSeverity @default(INFO)
+  eventType   String        @map("event_type") @db.VarChar(80)
+  entityType  String        @map("entity_type") @db.VarChar(80)
+  entityId    String?       @map("entity_id") @db.VarChar(80)
+  payload     Json          @default("{}") @db.JsonB
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch    Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  actorUser User?  @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, branchId, createdAt(sort: Desc)])
+  @@index([tenantId, eventType, createdAt(sort: Desc)])
+  @@map("audit_events")
+}
+
+model IdempotencyRecord {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  idempotencyKey String   @map("idempotency_key") @db.Uuid
+  endpoint       String   @db.VarChar(200)
+  responseStatus Int      @map("response_status")
+  responseBody   Json     @map("response_body") @db.JsonB
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([expiresAt])
+  @@map("idempotency_records")
+}

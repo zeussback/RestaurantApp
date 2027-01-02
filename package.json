@@ -1,0 +1,32 @@
+{
+  "name": "cesme-restaurant-platform",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/run-turbo.mjs run dev",
+    "build": "node scripts/run-turbo.mjs run build",
+    "typecheck": "node scripts/run-turbo.mjs run typecheck",
+    "lint": "node scripts/run-turbo.mjs run lint",
+    "test": "node scripts/run-turbo.mjs run test",
+    "setup:local": "node scripts/setup-local.mjs",
+    "db:generate": "pnpm --filter @cesme/api db:generate",
+    "db:migrate": "pnpm --filter @cesme/api db:migrate",
+    "db:migrate:dev": "pnpm --filter @cesme/api db:migrate:dev",
+    "db:seed": "pnpm --filter @cesme/api db:seed",
+    "db:reset": "pnpm --filter @cesme/api db:reset"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^22.15.0",
+    "eslint": "^9.39.0",
+    "globals": "^16.0.0",
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.32.0"
+  }
+}
