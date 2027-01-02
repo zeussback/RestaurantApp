@@ -13,6 +13,7 @@
     "typecheck": "node scripts/run-turbo.mjs run typecheck",
     "lint": "node scripts/run-turbo.mjs run lint",
     "test": "node scripts/run-turbo.mjs run test",
+    "setup:local": "node scripts/setup-local.mjs",
     "db:generate": "pnpm --filter @cesme/api db:generate",
     "db:migrate": "pnpm --filter @cesme/api db:migrate",
     "db:migrate:dev": "pnpm --filter @cesme/api db:migrate:dev",
